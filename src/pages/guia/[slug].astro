@@ -2,6 +2,17 @@
 import Layout from '../../layouts/Layout.astro';
 import guias from '../../data/guias.json';
 
+interface ProdutoItem {
+  selo: string;
+  nome: string;
+  faixaPreco: string;
+  paraQuem: string;
+  pros: string[];
+  contras: string[];
+  linkAfiliado: string;
+  imagem?: string;
+}
+
 export function getStaticPaths() {
   return guias.map((guia) => ({
     params: { slug: guia.slug },
@@ -10,7 +21,10 @@ export function getStaticPaths() {
 }
 
 const { guia } = Astro.props;
+const produtos = guia.produtos as ProdutoItem[];
 const outrosGuias = guias.filter((item) => item.slug !== guia.slug).slice(0, 3);
+const urlCompleta = `https://guia-de-compras.lumazestore.workers.dev/guia/${guia.slug}`;
+const linkWhatsapp = `https://wa.me/?text=${encodeURIComponent(`Olha esse guia que achei na LumazeStore: ${guia.titulo} ${urlCompleta}`)}`;
 
 const schemaArtigo = {
   '@context': 'https://schema.org',
@@ -65,15 +79,45 @@ const schemaArtigo = {
       </div>
     </section>
 
-    <section class="lista-produtos">
-      <h2>Modelos selecionados e comparativo</h2>
+    <section class="tabela-resumo">
+      <h2>Resumo rápido dos indicados</h2>
+      <div class="lista-resumo">
+        {produtos.map((produto, index) => (
+          <div class="linha-resumo">
+            <div class="linha-info">
+              <span class="selo-mini">{index + 1}. {produto.selo}</span>
+              <strong>{produto.nome}</strong>
+              <small>{produto.faixaPreco}</small>
+            </div>
+            <div class="linha-acoes">
+              <a href={`#modelo-${index + 1}`} class="btn-detalhes">Ver análise</a>
+              <a
+                href={produto.linkAfiliado}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                class="btn-ml-mini"
+              >
+                Ver no ML →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
 
-      {guia.produtos.map((produto, index) => (
-        <div class="card-produto">
+    <section class="lista-produtos">
+      <h2>Análise detalhada dos modelos</h2>
+
+      {produtos.map((produto, index) => (
+        <div class="card-produto" id={`modelo-${index + 1}`}>
           <div class="produto-topo">
             <span class="selo-produto">{index + 1}. {produto.selo}</span>
             <span class="faixa-preco">{produto.faixaPreco}</span>
           </div>
+
+          {produto.imagem && (
+            <img src={produto.imagem} alt={produto.nome} class="produto-foto" loading="lazy" />
+          )}
 
           <h3>{produto.nome}</h3>
           <p class="para-quem"><strong>Para quem vale a pena:</strong> {produto.paraQuem}</p>
@@ -108,11 +152,22 @@ const schemaArtigo = {
           </a>
         </div>
       ))}
+
+      <p class="aviso-preco">
+        * As faixas de preço são apenas referências e podem mudar a qualquer momento no Mercado Livre conforme estoque, região e ofertas do dia.
+      </p>
     </section>
 
     <aside class="caixa-dica">
       <strong>💡 Dica LumazeStore:</strong> {guia.dicaExtra}
     </aside>
+
+    <div class="caixa-compartilhar">
+      <span>Achou útil ou quer guardar para comparar depois?</span>
+      <a href={linkWhatsapp} target="_blank" rel="noopener noreferrer" class="btn-whats">
+        Enviar este guia no WhatsApp ↗
+      </a>
+    </div>
 
     {outrosGuias.length > 0 && (
       <section class="relacionados">
@@ -205,7 +260,7 @@ const schemaArtigo = {
     border: 1px solid var(--borda);
     border-radius: 12px;
     padding: 20px;
-    margin: 22px 0 30px;
+    margin: 22px 0 28px;
   }
 
   .caixa-criterios h2 {
@@ -223,6 +278,92 @@ const schemaArtigo = {
     margin-bottom: 6px;
   }
 
+  .tabela-resumo {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 30px;
+  }
+
+  .tabela-resumo h2 {
+    margin: 0 0 14px;
+    font-size: 1.2rem;
+    color: var(--azul-escuro);
+  }
+
+  .lista-resumo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .linha-resumo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: var(--fundo);
+  }
+
+  .linha-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .selo-mini {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--azul);
+  }
+
+  .linha-info strong {
+    font-size: 0.98rem;
+  }
+
+  .linha-info small {
+    color: var(--verde-texto);
+    font-weight: 600;
+  }
+
+  .linha-acoes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-detalhes {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: var(--branco);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+  }
+
+  .btn-ml-mini {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--amarelo);
+    color: var(--azul-escuro);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .btn-ml-mini:hover {
+    background: var(--amarelo-hover);
+  }
+
   .lista-produtos h2 {
     font-size: 1.35rem;
     color: var(--azul-escuro);
@@ -236,6 +377,7 @@ const schemaArtigo = {
     padding: 22px;
     margin-bottom: 22px;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    scroll-margin-top: 84px;
   }
 
   .produto-topo {
@@ -244,7 +386,7 @@ const schemaArtigo = {
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .selo-produto {
@@ -263,6 +405,17 @@ const schemaArtigo = {
     background: var(--verde-fundo);
     padding: 4px 10px;
     border-radius: 6px;
+  }
+
+  .produto-foto {
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 14px;
   }
 
   .card-produto h3 {
@@ -325,13 +478,48 @@ const schemaArtigo = {
     background: var(--amarelo-hover);
   }
 
+  .aviso-preco {
+    font-size: 0.84rem;
+    color: var(--texto-suave);
+    margin: -8px 0 20px;
+  }
+
   .caixa-dica {
     background: #fefce8;
     border: 1px solid #fde047;
     padding: 16px 18px;
     border-radius: 12px;
-    margin: 26px 0;
+    margin: 22px 0;
     font-size: 0.96rem;
+  }
+
+  .caixa-compartilhar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 22px 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .btn-whats {
+    background: #16a34a;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .btn-whats:hover {
+    background: #15803d;
   }
 
   .relacionados {
