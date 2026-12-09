@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lumazestore.pages.dev/sitemap-index.xml
+Sitemap: https://guia-de-compras.lumazestore.workers.dev/sitemap-index.xml
