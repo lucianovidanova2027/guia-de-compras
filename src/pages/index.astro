@@ -1,0 +1,367 @@
+---
+import Layout from '../layouts/Layout.astro';
+import guias from '../data/guias.json';
+
+const categorias = ['Todos', 'Eletroportáteis', 'Panelas e Utensílios', 'Limpeza e Casa', 'Organização'];
+
+const schemaSite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'LumazeStore',
+  description: 'Guias de compras, comparativos e análises de produtos de Casa e Cozinha no Mercado Livre.',
+  url: 'https://lumazestore.pages.dev/',
+};
+---
+
+<Layout
+  title="LumazeStore — Guias de Compras e Melhores Produtos de Casa e Cozinha"
+  description="Compare prós, contras e custo-benefício dos melhores eletroportáteis, panelas, itens de limpeza e organização para comprar com segurança no Mercado Livre."
+  canonicalPath="/"
+  schema={schemaSite}
+>
+  <section class="hero">
+    <div class="container">
+      <span class="selo-topo">Casa &amp; Cozinha • Comparativos Sinceros</span>
+      <h1>Escolha os melhores produtos de Casa e Cozinha sem errar na compra</h1>
+      <p>
+        Analisamos ficha técnica, prós, contras e custo-benefício para você decidir rápido e ir direto para ofertas confiáveis no Mercado Livre.
+      </p>
+
+      <div class="busca-box">
+        <input
+          type="search"
+          id="campoBusca"
+          placeholder="Buscar guia ou produto (ex: air fryer, panelas, aspirador)..."
+          aria-label="Buscar guias de compras"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="container secao-guias">
+    <div class="filtros" id="barraFiltros">
+      {categorias.map((cat, idx) => (
+        <button
+          type="button"
+          class={`btn-filtro ${idx === 0 ? 'ativo' : ''}`}
+          data-categoria={cat}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <div class="grade-guias" id="gradeGuias">
+      {guias.map((guia) => (
+        <article
+          class="card-guia"
+          data-categoria={guia.categoria}
+          data-busca={`${guia.titulo} ${guia.resumo} ${guia.categoria}`.toLowerCase()}
+        >
+          <a href={`/guia/${guia.slug}`} class="card-img-link">
+            <img src={guia.imagem} alt={guia.titulo} loading="lazy" />
+            <span class="badge-cat">{guia.categoria}</span>
+          </a>
+
+          <div class="card-corpo">
+            <small class="meta-guia">
+              {guia.produtos.length} {guia.produtos.length === 1 ? 'produto analisado' : 'produtos analisados'} • Leitura {guia.tempoLeitura}
+            </small>
+            <h2>
+              <a href={`/guia/${guia.slug}`}>{guia.titulo}</a>
+            </h2>
+            <p>{guia.resumo}</p>
+            <a href={`/guia/${guia.slug}`} class="btn-ler">
+              Ler guia completo →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p id="semResultados" class="sem-resultados" hidden>
+      Nenhum guia encontrado para essa busca. Tente outra palavra ou clique em "Todos".
+    </p>
+  </section>
+
+  <section class="container secao-confianca">
+    <h2>Como funcionam os guias da LumazeStore</h2>
+    <div class="grade-pilares">
+      <div class="pilar">
+        <strong>1. Critérios claros</strong>
+        <p>Explicamos potência, tamanho e material antes de recomendar qualquer modelo.</p>
+      </div>
+      <div class="pilar">
+        <strong>2. Prós e contras reais</strong>
+        <p>Nenhum produto é perfeito. Mostramos pontos fortes e limitações de cada item.</p>
+      </div>
+      <div class="pilar">
+        <strong>3. Compra no Mercado Livre</strong>
+        <p>Você finaliza sua compra direto no ambiente seguro do Mercado Livre, com entrega rápida.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const botoes = document.querySelectorAll('.btn-filtro');
+    const campoBusca = document.getElementById('campoBusca');
+    const cards = document.querySelectorAll('.card-guia');
+    const avisoVazio = document.getElementById('semResultados');
+    let categoriaAtual = 'Todos';
+
+    function filtrar() {
+      const termo = (campoBusca?.value || '').trim().toLowerCase();
+      let visiveis = 0;
+
+      cards.forEach((card) => {
+        const catCard = card.getAttribute('data-categoria') || '';
+        const textoCard = card.getAttribute('data-busca') || '';
+        const bateCategoria = categoriaAtual === 'Todos' || catCard === categoriaAtual;
+        const bateBusca = !termo || textoCard.includes(termo);
+
+        if (bateCategoria && bateBusca) {
+          card.style.display = 'flex';
+          visiveis += 1;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      if (avisoVazio) {
+        avisoVazio.hidden = visiveis > 0;
+      }
+    }
+
+    botoes.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        botoes.forEach((b) => b.classList.remove('ativo'));
+        btn.classList.add('ativo');
+        categoriaAtual = btn.getAttribute('data-categoria') || 'Todos';
+        filtrar();
+      });
+    });
+
+    campoBusca?.addEventListener('input', filtrar);
+  });
+</script>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, var(--azul-escuro), var(--azul));
+    color: var(--branco);
+    padding: 48px 0 42px;
+    text-align: center;
+  }
+
+  .selo-topo {
+    display: inline-block;
+    background: rgba(250, 204, 21, 0.16);
+    color: var(--amarelo);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    margin: 0 auto 14px;
+    max-width: 760px;
+    font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+    line-height: 1.2;
+  }
+
+  .hero p {
+    margin: 0 auto 24px;
+    max-width: 650px;
+    color: #dbeafe;
+    font-size: 1.05rem;
+  }
+
+  .busca-box {
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .busca-box input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .secao-guias {
+    padding-top: 28px;
+  }
+
+  .filtros {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .btn-filtro {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    color: var(--texto-suave);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .btn-filtro:hover,
+  .btn-filtro.ativo {
+    background: var(--azul);
+    border-color: var(--azul);
+    color: var(--branco);
+  }
+
+  .grade-guias {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 22px;
+  }
+
+  .card-guia {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .card-guia:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  .card-img-link {
+    position: relative;
+    height: 190px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+
+  .card-img-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .badge-cat {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(23, 37, 84, 0.88);
+    color: var(--amarelo);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .card-corpo {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .meta-guia {
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+
+  .card-corpo h2 {
+    margin: 0 0 10px;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+
+  .card-corpo h2 a {
+    text-decoration: none;
+    color: var(--texto);
+  }
+
+  .card-corpo h2 a:hover {
+    color: var(--azul);
+  }
+
+  .card-corpo p {
+    margin: 0 0 16px;
+    font-size: 0.93rem;
+    color: var(--texto-suave);
+    flex: 1;
+  }
+
+  .btn-ler {
+    display: inline-block;
+    text-align: center;
+    background: var(--amarelo);
+    color: var(--azul-escuro);
+    font-weight: 800;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 0.92rem;
+  }
+
+  .btn-ler:hover {
+    background: var(--amarelo-hover);
+  }
+
+  .sem-resultados {
+    text-align: center;
+    padding: 32px;
+    background: var(--branco);
+    border-radius: 12px;
+    border: 1px dashed var(--borda);
+    color: var(--texto-suave);
+  }
+
+  .secao-confianca {
+    margin-top: 48px;
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 16px;
+    padding: 28px;
+  }
+
+  .secao-confianca h2 {
+    margin: 0 0 18px;
+    font-size: 1.3rem;
+    color: var(--azul-escuro);
+  }
+
+  .grade-pilares {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .pilar strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--azul);
+  }
+
+  .pilar p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--texto-suave);
+  }
+</style>
