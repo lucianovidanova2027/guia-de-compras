@@ -1,0 +1,231 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  schema?: Record<string, unknown> | null;
+}
+
+const { title, description, canonicalPath = '/', schema = null } = Astro.props;
+const baseUrl = Astro.site ?? new URL('https://lumazestore.pages.dev');
+const canonicalURL = new URL(canonicalPath, baseUrl).href;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:locale" content="pt_BR" />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a8a'/><text x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='52' fill='%23facc15'>L</text></svg>"
+    />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <header class="topo">
+      <div class="container topo-inner">
+        <a href="/" class="logo">
+          <span class="logo-icone">L</span>
+          <div>
+            <strong>LumazeStore</strong>
+            <small>Guia Casa &amp; Cozinha</small>
+          </div>
+        </a>
+
+        <nav class="menu">
+          <a href="/">Guias de Compras</a>
+          <a href="/sobre">Sobre &amp; Transparência</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="rodape">
+      <div class="container">
+        <p class="aviso-afiliado">
+          <strong>Transparência:</strong> A LumazeStore participa do Programa de Afiliados do Mercado Livre.
+          Ao comprar pelos links indicados neste site, podemos receber uma comissão sem nenhum custo extra para você.
+        </p>
+        <div class="rodape-links">
+          <span>© 2026 LumazeStore — Guias de Compras Casa e Cozinha</span>
+          <div>
+            <a href="/">Início</a>
+            <a href="/sobre">Sobre</a>
+            <a href="/sobre#privacidade">Política de Privacidade</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --azul: #1e3a8a;
+    --azul-escuro: #172554;
+    --amarelo: #facc15;
+    --amarelo-hover: #eab308;
+    --fundo: #f8fafc;
+    --branco: #ffffff;
+    --texto: #0f172a;
+    --texto-suave: #475569;
+    --borda: #e2e8f0;
+    --verde-fundo: #f0fdf4;
+    --verde-texto: #166534;
+    --vermelho-fundo: #fef2f2;
+    --vermelho-texto: #991b1b;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    line-height: 1.6;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  .topo {
+    background: var(--branco);
+    border-bottom: 1px solid var(--borda);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .topo-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-icone {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--azul);
+    color: var(--amarelo);
+    font-weight: 800;
+    font-size: 1.25rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .logo strong {
+    display: block;
+    font-size: 1.15rem;
+    color: var(--azul-escuro);
+    line-height: 1.1;
+  }
+
+  .logo small {
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+  }
+
+  .menu {
+    display: flex;
+    gap: 18px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .menu a {
+    text-decoration: none;
+    color: var(--texto-suave);
+  }
+
+  .menu a:hover {
+    color: var(--azul);
+  }
+
+  .rodape {
+    background: var(--azul-escuro);
+    color: #e2e8f0;
+    margin-top: 56px;
+    padding: 32px 0;
+    font-size: 0.9rem;
+  }
+
+  .aviso-afiliado {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 0 0 20px 0;
+    font-size: 0.86rem;
+    color: #cbd5e1;
+  }
+
+  .rodape-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 16px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .rodape-links div {
+    display: flex;
+    gap: 16px;
+  }
+
+  .rodape-links a {
+    text-decoration: none;
+    color: #cbd5e1;
+  }
+
+  .rodape-links a:hover {
+    text-decoration: underline;
+  }
+</style>
