@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { title, description, canonicalPath = '/', schema = null } = Astro.props;
-const baseUrl = Astro.site ?? new URL('https://lumazestore.pages.dev');
+const baseUrl = Astro.site ?? new URL('https://guia-de-compras.lumazestore.workers.dev');
 const canonicalURL = new URL(canonicalPath, baseUrl).href;
 ---
 
